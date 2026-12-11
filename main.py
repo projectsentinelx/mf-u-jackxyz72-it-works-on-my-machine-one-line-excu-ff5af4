@@ -14,9 +14,9 @@ import sys
 import tempfile
 
 ENTRY = (
-    "It works on my machine \u2014 my only user is the first row in the table, me, "
-    "with my photo; at 9:04 a.m. Priya from Finance created her account and got "
-    "logged straight back into mine."
+    "It works on my machine \u2014 my cart had one item, so 0.1 + 0.2 rounded "
+    "cleanly; at 9:04 a.m. the CFO watched his 900-line order come out a cent "
+    "short and Finance has called it 'rounding' for six days."
 )
 
 # The gate: UTF-8 text of 1 to 200 characters, not only white space, one line.
