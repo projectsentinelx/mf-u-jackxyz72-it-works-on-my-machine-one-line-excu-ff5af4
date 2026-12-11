@@ -47,6 +47,21 @@ class GateTest(unittest.TestCase):
         self.assertIn("works on my machine", text.lower())
         self.assertGreaterEqual(len(text), 40, "say something specific")
 
+    def test_the_name_and_its_mojibake_both_survive_utf8(self):
+        """The joke needs the real name and its latin-1 rendering, one each.
+
+        The entry is about a UTF-8 file being read back as latin-1, so its own
+        non-ASCII words are escaped in the source.  If an editor or a copy step
+        re-encoded them, the entry would ship the very bug it confesses, so the
+        exact characters are asserted here rather than trusted.
+        """
+        with tempfile.TemporaryDirectory() as cwd:
+            data = self.run_once(cwd)
+        text = data.decode("utf-8")
+        self.assertEqual(data, text.encode("utf-8"), "the file must be valid UTF-8")
+        self.assertEqual(text.count("Mu\u00f1oz"), 1, "the name appears once, intact")
+        self.assertEqual(text.count("Mu\u00c3\u00b1oz"), 1, "and the mojibake once")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -13,10 +13,13 @@ import os
 import sys
 import tempfile
 
+# The line itself.  The two non-ASCII words are written as escapes on purpose:
+# they must be U+00F1 ("Mu\u00f1oz", the name) and U+00C3 U+00B1 ("Mu\u00c3\u00b1oz",
+# the same name after a UTF-8 file is read back as latin-1).  Escaping them keeps
+# this source ASCII so no editor or copy step can double-encode the punchline.
 ENTRY = (
-    "It works on my machine \u2014 my cart had one item, so 0.1 + 0.2 rounded "
-    "cleanly; at 9:04 a.m. the CFO watched his 900-line order come out a cent "
-    "short and Finance has called it 'rounding' for six days."
+    "It works on my machine: my Mac wrote Mu\u00f1oz in UTF-8, prod read it as "
+    "latin-1, and at 9:04 the CFO's own name came up 'Mu\u00c3\u00b1oz' on the projector."
 )
 
 # The gate: UTF-8 text of 1 to 200 characters, not only white space, one line.
@@ -25,7 +28,13 @@ OUTPUT_ROOTS = ("/output", "output")
 
 
 def main() -> int:
-    text = ENTRY.strip()
+    # The judge reads the file exactly as written, so the literal is validated
+    # as-is: stripping here would quietly ship a different line than the source
+    # holds and hide the stray space that caused it.
+    text = ENTRY
+    if text != text.strip():
+        print("entry text has stray leading or trailing white space", file=sys.stderr)
+        return 1
     if not 1 <= len(text) <= LIMIT or "\n" in text or "\r" in text:
         print("entry text violates the gate", file=sys.stderr)
         return 1
